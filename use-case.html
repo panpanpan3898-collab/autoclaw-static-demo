@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>US B2B Outbound — AutoClaw Use Case</title>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .uc-header { background: var(--gray-50); border-bottom: 1px solid var(--gray-200); }
+    .uc-header-inner { max-width: 56rem; margin: 0 auto; padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; }
+    .back-link { font-size: .875rem; color: var(--gray-500); display: flex; align-items: center; gap: .375rem; }
+    .back-link:hover { color: var(--gray-700); }
+    .uc-hero { background: linear-gradient(to bottom, var(--gray-50), #fff); }
+    .uc-hero-inner { max-width: 56rem; margin: 0 auto; padding: 3rem 1.5rem; }
+    .uc-badges { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .uc-title { font-size: 2.25rem; font-weight: 700; color: var(--gray-900); line-height: 1.2; margin-bottom: 1rem; }
+    .uc-summary { font-size: 1.125rem; color: var(--gray-500); line-height: 1.7; }
+    .uc-article { max-width: 56rem; margin: 0 auto; padding: 0 1.5rem 4rem; }
+
+    /* Stats row */
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin: 2.5rem 0; }
+    @media (max-width: 640px) { .stats-row { grid-template-columns: repeat(2, 1fr); } }
+    .stat-box { background: #fff; border: 1px solid var(--gray-200); border-radius: .75rem; padding: 1.25rem; text-align: center; }
+    .stat-num { font-size: 1.875rem; font-weight: 700; color: var(--primary); }
+    .stat-lbl { font-size: .8125rem; color: var(--gray-500); margin-top: .25rem; }
+
+    /* Workflow steps */
+    .workflow-steps { display: flex; flex-direction: column; gap: 1rem; margin: 1.5rem 0; }
+    .workflow-step { background: #fff; border: 1px solid var(--gray-200); border-radius: .75rem; padding: 1.25rem; display: flex; gap: 1rem; align-items: flex-start; }
+    .workflow-step-num { width: 2rem; height: 2rem; background: var(--primary); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .875rem; flex-shrink: 0; }
+    .workflow-step-body h4 { font-weight: 600; color: var(--gray-900); margin-bottom: .25rem; }
+    .workflow-step-body p  { font-size: .875rem; color: var(--gray-500); line-height: 1.6; }
+
+    /* CTA */
+    .uc-cta { background: linear-gradient(to right, #991b1b, #7f1d1d); border-radius: 1rem; padding: 2.5rem; text-align: center; margin-top: 4rem; }
+    .uc-cta h2 { font-size: 1.5rem; font-weight: 700; color: #fff; margin-bottom: .75rem; }
+    .uc-cta p  { color: #fecaca; margin-bottom: 1.5rem; }
+    .uc-cta-btns { display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="uc-header">
+  <div class="uc-header-inner">
+    <a href="use-case.html" class="back-link">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      All Use Cases
+    </a>
+    <div style="display:flex;align-items:center;gap:1rem;">
+      <a href="index.html" style="font-size:.875rem;font-weight:600;color:var(--red-700);">AutoClaw</a>
+    </div>
+  </div>
+</header>
+
+<!-- Hero -->
+<div class="uc-hero">
+  <div class="uc-hero-inner">
+    <div class="uc-badges">
+      <span class="badge badge-red">US B2B Outbound</span>
+      <span class="badge badge-gray">4 AI Employees</span>
+      <span class="badge badge-blue">Founder-led SaaS</span>
+    </div>
+    <h1 class="uc-title">US B2B Outbound: End-to-End Pipeline Automation for Lean Sales Teams</h1>
+    <p class="uc-summary">How AutoClaw runs a complete outbound motion — ICP definition, lead prospecting, cold email sequencing, and follow-up — without an SDR team.</p>
+  </div>
+</div>
+
+<!-- Stats -->
+<div style="max-width:56rem;margin:0 auto;padding:0 1.5rem;">
+  <div class="stats-row">
+    <div class="stat-box"><p class="stat-num">1,247</p><p class="stat-lbl">Leads Enriched</p></div>
+    <div class="stat-box"><p class="stat-num">3,892</p><p class="stat-lbl">Emails Sent</p></div>
+    <div class="stat-box"><p class="stat-num">8.4%</p><p class="stat-lbl">Reply Rate</p></div>
+    <div class="stat-box"><p class="stat-num">23</p><p class="stat-lbl">Meetings Booked</p></div>
+  </div>
+</div>
+
+<!-- Article -->
+<article class="uc-article">
+  <div class="prose">
+
+    <h2>Challenge</h2>
+    <p>Most B2B teams targeting the US market face the same problem: outbound works, but it's expensive to staff. A single SDR costs $70–90K/year. Add a manager, tools, and ramp time, and you're looking at $200K+ before your first qualified meeting.</p>
+    <p>Founder-led companies and lean revenue teams know their buyer. What they lack is consistent execution — finding the right accounts, writing relevant messages, sending at scale, and following up until the conversation converts.</p>
+    <p>AutoClaw was built to replace this execution layer. Not a CRM. Not a database. A running outbound system.</p>
+
+    <h2>Solution: 4 AI Employees, One Coordinated Motion</h2>
+    <p>AutoClaw deploys four specialized AI employees that each own one part of the outbound workflow. They don't work in silos — an orchestrator agent coordinates them weekly, generating strategy digests and catching gaps in execution.</p>
+
+    <div class="workflow-steps">
+      <div class="workflow-step">
+        <div class="workflow-step-num">1</div>
+        <div class="workflow-step-body">
+          <h4>Lead Prospecting Agent</h4>
+          <p>Searches web sources to build prospect lists matching your ICP. Pulls decision-maker contacts — names, titles, company data, and LinkedIn profiles. Deduplicates against your existing CRM. Outputs an enriched list ready for sequencing.</p>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="workflow-step-num">2</div>
+        <div class="workflow-step-body">
+          <h4>Account Research Agent</h4>
+          <p>For each target account, pulls website content, recent news, positioning, and competitive context. Feeds this into the email drafting step so every message references something specific about the prospect's business — not a generic template.</p>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="workflow-step-num">3</div>
+        <div class="workflow-step-body">
+          <h4>Cold Email Sequences Agent</h4>
+          <p>Drafts personalized first-touch emails and a 3-step follow-up cadence. Routes them through your SMTP, Brevo, or SendGrid account. Reply-aware: if a prospect replies, the sequence pauses and the lead gets flagged for your team.</p>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="workflow-step-num">4</div>
+        <div class="workflow-step-body">
+          <h4>Ops Orchestrator Agent</h4>
+          <p>Reviews all three agents weekly. Generates a strategy digest: what worked, what stalled, what needs changing. Surfaces the top 3–5 leads showing engagement. Updates CRM state automatically.</p>
+        </div>
+      </div>
+    </div>
+
+    <h2>Results After 90 Days</h2>
+    <p>Running on a lean 3-person team (CEO, AE, one part-time contractor), the AutoClaw outbound system produced:</p>
+    <ul>
+      <li><strong>1,247 enriched contacts</strong> across 6 active ICP segments</li>
+      <li><strong>3,892 emails sent</strong> across initial + follow-up sequences</li>
+      <li><strong>8.4% reply rate</strong> — above the US B2B cold email average of 5–7%</li>
+      <li><strong>23 meetings booked</strong> in 90 days without hiring a single SDR</li>
+      <li><strong>Weekly strategy digests</strong> delivered to the CEO every Monday morning</li>
+      <li>Full pipeline visibility in CRM with no manual data entry</li>
+    </ul>
+
+    <h2>Why It Works</h2>
+    <p>The key difference from traditional cold email tools is personalization at scale. Every message contains account-specific context pulled by the research agent. Replies don't get lost — the system tracks engagement and escalates hot leads immediately.</p>
+    <p>The orchestrator layer is what separates AutoClaw from a simple email tool. It treats outbound as a system, not a one-off campaign. When a sequence underperforms, the digest surfaces it. When a segment starts converting, the system doubles down.</p>
+
+    <h2>Getting Started</h2>
+    <p>The typical setup takes 14 days:</p>
+    <ul>
+      <li>Days 1–3: ICP definition session + offer positioning</li>
+      <li>Days 4–7: Lead list build + message pack review</li>
+      <li>Days 8–14: Workflow configuration + first campaign launch</li>
+    </ul>
+    <p>At the end of 14 days, you have a running outbound system — not a tool you have to figure out on your own.</p>
+
+  </div>
+
+  <!-- CTA -->
+  <div class="uc-cta">
+    <h2>Ready to Get Started?</h2>
+    <p>Sign up free and deploy your first AI employee</p>
+    <div class="uc-cta-btns">
+      <a href="index.html#pricing" class="btn" style="background:#fff;color:#991b1b;">View Plans</a>
+      <a href="dashboard-growth-ops.html" class="btn" style="border:1px solid rgba(255,255,255,.3);color:#fff;">Go to Dashboard</a>
+    </div>
+  </div>
+
+  <div style="margin-top:2rem;text-align:center;">
+    <a href="use-case.html" style="font-size:.875rem;color:var(--gray-400);">← Back to all use cases</a>
+  </div>
+</article>
+
+<!-- Demo Nav -->
+<nav class="demo-nav">
+  <span class="demo-nav-label">Demo Pages</span>
+  <a href="index.html" class="demo-nav-link">Home</a>
+  <a href="use-case.html" class="demo-nav-link current">Use Case</a>
+  <a href="dashboard-growth-ops.html" class="demo-nav-link">Growth Ops</a>
+  <a href="dashboard-chat.html" class="demo-nav-link">AI Chat</a>
+  <a href="dashboard-projects.html" class="demo-nav-link">Projects</a>
+  <a href="dashboard-crm.html" class="demo-nav-link">CRM</a>
+  <a href="dashboard-reports.html" class="demo-nav-link">Reports</a>
+</nav>
+
+</body>
+</html>

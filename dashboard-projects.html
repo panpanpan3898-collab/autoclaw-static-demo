@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projects — AutoClaw Dashboard</title>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .project-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.25rem; }
+    @media (max-width:1024px) { .project-grid { grid-template-columns:repeat(2,1fr); } }
+    @media (max-width:640px)  { .project-grid { grid-template-columns:1fr; } }
+    .project-card { background:#fff; border:1px solid var(--gray-200); border-radius:.75rem; padding:1.25rem; display:flex; flex-direction:column; gap:.875rem; transition:border-color .15s, box-shadow .15s; }
+    .project-card:hover { border-color:var(--red-200); box-shadow:0 4px 12px rgba(0,0,0,.06); }
+    .proj-header { display:flex; align-items:flex-start; justify-content:space-between; gap:.5rem; }
+    .proj-name { font-size:.9375rem; font-weight:600; color:var(--gray-900); }
+    .proj-desc { font-size:.8125rem; color:var(--gray-500); line-height:1.5; }
+    .proj-meta { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; font-size:.75rem; color:var(--gray-500); }
+    .proj-meta-item { display:flex; align-items:center; gap:.25rem; }
+    .proj-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:.5rem; padding:.875rem; background:var(--gray-50); border-radius:.5rem; }
+    .proj-stat-label { font-size:.7rem; color:var(--gray-400); text-transform:uppercase; letter-spacing:.04em; margin-bottom:.125rem; }
+    .proj-stat-val { font-size:1rem; font-weight:600; color:var(--gray-900); }
+    .proj-footer { display:flex; align-items:center; justify-content:space-between; padding-top:.625rem; border-top:1px solid var(--gray-100); }
+    .status-dot { width:.5rem; height:.5rem; border-radius:50%; display:inline-block; flex-shrink:0; }
+    .status-active   { background:#22c55e; }
+    .status-paused   { background:#f59e0b; }
+    .status-draft    { background:#9ca3af; }
+    .status-done     { background:#3b82f6; }
+    .empty-state { border:2px dashed var(--gray-200); border-radius:.75rem; padding:3rem; text-align:center; }
+    /* Create modal */
+    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:200; display:flex; align-items:center; justify-content:center; }
+    .modal { background:#fff; border-radius:.75rem; padding:1.5rem; width:min(90vw,28rem); box-shadow:0 20px 60px rgba(0,0,0,.15); }
+    .modal h3 { font-size:1.125rem; font-weight:600; margin-bottom:1.25rem; }
+    .form-field { margin-bottom:1rem; }
+    .form-field label { display:block; font-size:.875rem; font-weight:500; color:var(--gray-700); margin-bottom:.375rem; }
+  </style>
+</head>
+<body>
+<div class="dashboard-wrap">
+
+  <!-- TOPBAR -->
+  <header class="dashboard-topbar">
+    <div style="display:flex;align-items:center;gap:.75rem;">
+      <a href="index.html" style="font-size:1.25rem;font-weight:700;letter-spacing:-.025em;display:flex;align-items:center;gap:.5rem;">
+        <svg width="32" height="32" viewBox="0 0 64 64" fill="none"><defs><linearGradient id="lr" x1="16" y1="10" x2="46" y2="58" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fb7185"/><stop offset=".52" stop-color="#ef4444"/><stop offset="1" stop-color="#991b1b"/></linearGradient><linearGradient id="lo" x1="6" y1="12" x2="58" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fdba74"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs><path d="M28 17C24 10 18 5 10 2" stroke="#fb923c" stroke-width="2.4" stroke-linecap="round"/><path d="M36 17C40 10 46 5 54 2" stroke="#fb923c" stroke-width="2.4" stroke-linecap="round"/><path d="M21 27C13 26 8 22 4 15C9 13 15 13 20 16C17 11 17 6 19 2C27 6 31 14 31 21" fill="url(#lo)"/><path d="M43 27C51 26 56 22 60 15C55 13 49 13 44 16C47 11 47 6 45 2C37 6 33 14 33 21" fill="url(#lo)"/><path d="M32 16C24.5 16 20 23 20 30C20 36 24 40 32 40C40 40 44 36 44 30C44 23 39.5 16 32 16Z" fill="url(#lr)"/><circle cx="28" cy="24.5" r="2.3" fill="#fff7ed"/><circle cx="36" cy="24.5" r="2.3" fill="#fff7ed"/><circle cx="28.5" cy="24.7" r="1.05" fill="#111827"/><circle cx="36.5" cy="24.7" r="1.05" fill="#111827"/><ellipse cx="32" cy="42" rx="8.5" ry="5.8" fill="#dc2626"/><ellipse cx="32" cy="49" rx="7" ry="4.8" fill="#b91c1c"/></svg>
+        <span><span style="color:var(--primary);">Auto</span>Claw</span>
+      </a>
+    </div>
+    <div style="display:flex;align-items:center;gap:.75rem;">
+      <span style="display:inline-flex;align-items:center;gap:.375rem;padding:.375rem .625rem;border-radius:.5rem;font-size:.75rem;font-weight:500;background:var(--emerald-50);color:var(--emerald-700);border:1px solid var(--emerald-100);">2,450 credits</span>
+      <span style="font-size:.75rem;font-weight:500;background:var(--blue-50);color:var(--blue-700);border:1px solid var(--blue-200);padding:.375rem .625rem;border-radius:.5rem;" class="hide-mobile">TechFlow Solutions</span>
+      <span style="font-size:.875rem;color:var(--gray-600);display:flex;align-items:center;gap:.375rem;" class="hide-mobile">sarah.chen@techflow.io <span class="plan-badge plan-g">G</span></span>
+      <a href="index.html" style="font-size:.875rem;color:var(--gray-500);">Log Out</a>
+    </div>
+  </header>
+
+  <div class="dashboard-body">
+
+    <!-- SIDEBAR -->
+    <aside class="dashboard-sidebar">
+      <nav style="display:flex;flex-direction:column;gap:.125rem;">
+        <a href="dashboard-growth-ops.html" class="nav-link">Growth Ops</a>
+        <a href="dashboard-reports.html" class="nav-link">Analytics</a>
+        <a href="dashboard-chat.html" class="nav-link">AI Chat</a>
+        <div>
+          <button class="nav-group-btn active-group" onclick="toggleGroup(this)"><span>Intelligent</span><svg class="nav-chevron open" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+          <div class="nav-children"><a href="dashboard-projects.html" class="nav-child active">Projects</a><a href="#" class="nav-child">Skills</a><a href="#" class="nav-child">Knowledge</a><a href="#" class="nav-child">Media Library</a></div>
+        </div>
+        <div>
+          <button class="nav-group-btn" onclick="toggleGroup(this)"><span>CRM</span><svg class="nav-chevron" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+          <div class="nav-children" style="display:none;"><a href="dashboard-crm.html" class="nav-child">Contacts</a><a href="#" class="nav-child">Companies</a><a href="#" class="nav-child">Email Templates</a></div>
+        </div>
+        <div>
+          <button class="nav-group-btn" onclick="toggleGroup(this)"><span>Workspace</span><svg class="nav-chevron" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+          <div class="nav-children" style="display:none;"><a href="#" class="nav-child">AI Employee</a><a href="#" class="nav-child">Workflows</a></div>
+        </div>
+        <div>
+          <button class="nav-group-btn" onclick="toggleGroup(this)"><span>Finance</span><svg class="nav-chevron" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+          <div class="nav-children" style="display:none;"><a href="#" class="nav-child">Billing</a><a href="#" class="nav-child">Usage</a></div>
+        </div>
+        <a href="#" class="nav-link" style="margin-top:.25rem;">Help Docs</a>
+      </nav>
+      <div style="margin-top:auto;padding-top:.75rem;">
+        <a href="#" class="referrals-promo" style="display:block;text-decoration:none;"><span style="font-weight:600;color:var(--red-700);">💰 Referrals</span><p style="color:rgba(185,28,28,.65);margin-top:.25rem;font-size:.75rem;line-height:1.4;">5% lifetime commission</p></a>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="dashboard-main">
+
+      <!-- Page header -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:.75rem;">
+        <div>
+          <h1 style="font-size:1.5rem;font-weight:700;color:var(--gray-900);margin-bottom:.25rem;">Projects</h1>
+          <p style="font-size:.875rem;color:var(--gray-500);">Organize your campaigns, websites, and outbound targets into workspaces.</p>
+        </div>
+        <button onclick="openModal()" class="btn btn-primary btn-sm" style="display:flex;align-items:center;gap:.5rem;">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          New Project
+        </button>
+      </div>
+
+      <!-- Project cards -->
+      <div class="project-grid">
+
+        <!-- Project 1 -->
+        <div class="project-card">
+          <div class="proj-header">
+            <div>
+              <p class="proj-name">Q1 SaaS Outbound</p>
+              <p class="proj-desc" style="margin-top:.25rem;">US Enterprise SaaS · techflow.io</p>
+            </div>
+            <span style="display:flex;align-items:center;gap:.375rem;font-size:.75rem;font-weight:500;color:#15803d;">
+              <span class="status-dot status-active"></span>Active
+            </span>
+          </div>
+          <div class="proj-stats">
+            <div><p class="proj-stat-label">Contacts</p><p class="proj-stat-val">45</p></div>
+            <div><p class="proj-stat-label">Emails Sent</p><p class="proj-stat-val">312</p></div>
+            <div><p class="proj-stat-label">Replies</p><p class="proj-stat-val">12</p></div>
+          </div>
+          <div class="proj-footer">
+            <div style="font-size:.75rem;color:var(--gray-400);">Created Jan 8, 2026</div>
+            <div style="display:flex;gap:.5rem;">
+              <button class="btn btn-outline btn-sm">Edit</button>
+              <a href="dashboard-growth-ops.html" class="btn btn-primary btn-sm">View</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Project 2 -->
+        <div class="project-card">
+          <div class="proj-header">
+            <div>
+              <p class="proj-name">AWS Marketplace Campaign</p>
+              <p class="proj-desc" style="margin-top:.25rem;">Cloud Tools / DevOps · awsmarketplace.com</p>
+            </div>
+            <span style="display:flex;align-items:center;gap:.375rem;font-size:.75rem;font-weight:500;color:#15803d;">
+              <span class="status-dot status-active"></span>Active
+            </span>
+          </div>
+          <div class="proj-stats">
+            <div><p class="proj-stat-label">Contacts</p><p class="proj-stat-val">128</p></div>
+            <div><p class="proj-stat-label">Emails Sent</p><p class="proj-stat-val">891</p></div>
+            <div><p class="proj-stat-label">Replies</p><p class="proj-stat-val">31</p></div>
+          </div>
+          <div class="proj-footer">
+            <div style="font-size:.75rem;color:var(--gray-400);">Created Feb 14, 2026</div>
+            <div style="display:flex;gap:.5rem;">
+              <button class="btn btn-outline btn-sm">Edit</button>
+              <a href="dashboard-growth-ops.html" class="btn btn-primary btn-sm">View</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Project 3 -->
+        <div class="project-card">
+          <div class="proj-header">
+            <div>
+              <p class="proj-name">Agency Lead Gen</p>
+              <p class="proj-desc" style="margin-top:.25rem;">Marketing Agencies · US West Coast</p>
+            </div>
+            <span style="display:flex;align-items:center;gap:.375rem;font-size:.75rem;font-weight:500;color:#b45309;">
+              <span class="status-dot status-paused"></span>Paused
+            </span>
+          </div>
+          <div class="proj-stats">
+            <div><p class="proj-stat-label">Contacts</p><p class="proj-stat-val">67</p></div>
+            <div><p class="proj-stat-label">Emails Sent</p><p class="proj-stat-val">203</p></div>
+            <div><p class="proj-stat-label">Replies</p><p class="proj-stat-val">8</p></div>
+          </div>
+          <div class="proj-footer">
+            <div style="font-size:.75rem;color:var(--gray-400);">Created Mar 1, 2026</div>
+            <div style="display:flex;gap:.5rem;">
+              <button class="btn btn-outline btn-sm">Edit</button>
+              <a href="dashboard-growth-ops.html" class="btn btn-primary btn-sm">View</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Project 4 -->
+        <div class="project-card">
+          <div class="proj-header">
+            <div>
+              <p class="proj-name">HR Tech Vertical</p>
+              <p class="proj-desc" style="margin-top:.25rem;">HRTech Buyers · New York &amp; Chicago</p>
+            </div>
+            <span style="display:flex;align-items:center;gap:.375rem;font-size:.75rem;font-weight:500;color:var(--gray-500);">
+              <span class="status-dot status-draft"></span>Draft
+            </span>
+          </div>
+          <div class="proj-stats">
+            <div><p class="proj-stat-label">Contacts</p><p class="proj-stat-val">0</p></div>
+            <div><p class="proj-stat-label">Emails Sent</p><p class="proj-stat-val">0</p></div>
+            <div><p class="proj-stat-label">Replies</p><p class="proj-stat-val">0</p></div>
+          </div>
+          <div class="proj-footer">
+            <div style="font-size:.75rem;color:var(--gray-400);">Created May 20, 2026</div>
+            <div style="display:flex;gap:.5rem;">
+              <button class="btn btn-outline btn-sm">Edit</button>
+              <a href="dashboard-growth-ops.html" class="btn btn-primary btn-sm">Launch</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Project 5 -->
+        <div class="project-card">
+          <div class="proj-header">
+            <div>
+              <p class="proj-name">West Coast Tech Cos</p>
+              <p class="proj-desc" style="margin-top:.25rem;">SF / Seattle SaaS Market</p>
+            </div>
+            <span style="display:flex;align-items:center;gap:.375rem;font-size:.75rem;font-weight:500;color:#1d4ed8;">
+              <span class="status-dot status-done"></span>Completed
+            </span>
+          </div>
+          <div class="proj-stats">
+            <div><p class="proj-stat-label">Contacts</p><p class="proj-stat-val">203</p></div>
+            <div><p class="proj-stat-label">Emails Sent</p><p class="proj-stat-val">1,247</p></div>
+            <div><p class="proj-stat-label">Replies</p><p class="proj-stat-val">47</p></div>
+          </div>
+          <div class="proj-footer">
+            <div style="font-size:.75rem;color:var(--gray-400);">Ended Apr 30, 2026</div>
+            <div style="display:flex;gap:.5rem;">
+              <button class="btn btn-outline btn-sm">Archive</button>
+              <a href="dashboard-reports.html" class="btn btn-primary btn-sm">Report</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Project 6 -->
+        <div class="project-card">
+          <div class="proj-header">
+            <div>
+              <p class="proj-name">Fintech Decision Makers</p>
+              <p class="proj-desc" style="margin-top:.25rem;">Fintech / Payment Infra · US</p>
+            </div>
+            <span style="display:flex;align-items:center;gap:.375rem;font-size:.75rem;font-weight:500;color:#15803d;">
+              <span class="status-dot status-active"></span>Active
+            </span>
+          </div>
+          <div class="proj-stats">
+            <div><p class="proj-stat-label">Contacts</p><p class="proj-stat-val">89</p></div>
+            <div><p class="proj-stat-label">Emails Sent</p><p class="proj-stat-val">421</p></div>
+            <div><p class="proj-stat-label">Replies</p><p class="proj-stat-val">19</p></div>
+          </div>
+          <div class="proj-footer">
+            <div style="font-size:.75rem;color:var(--gray-400);">Created May 5, 2026</div>
+            <div style="display:flex;gap:.5rem;">
+              <button class="btn btn-outline btn-sm">Edit</button>
+              <a href="dashboard-growth-ops.html" class="btn btn-primary btn-sm">View</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Create project modal -->
+<div class="modal-overlay" id="modal" style="display:none;">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+      <h3 style="margin:0;">Create Project</h3>
+      <button onclick="closeModal()" style="color:var(--gray-400);font-size:1.25rem;">×</button>
+    </div>
+    <form onsubmit="createProject(event)">
+      <div class="form-field"><label>Project Name *</label><input class="input" type="text" placeholder="e.g. Q3 SaaS Outbound" required /></div>
+      <div class="form-field"><label>Website URL</label><input class="input" type="url" placeholder="https://yourproduct.com" /></div>
+      <div class="form-field"><label>Description</label><textarea class="input" rows="2" placeholder="Brief description of this campaign or project" style="resize:vertical;"></textarea></div>
+      <div class="form-field"><label>Contact Email</label><input class="input" type="email" placeholder="owner@company.com" /></div>
+      <div style="display:flex;gap:.75rem;justify-content:flex-end;margin-top:1.25rem;">
+        <button type="button" onclick="closeModal()" class="btn btn-outline btn-sm">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm">Create Project</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Demo Nav -->
+<nav class="demo-nav">
+  <span class="demo-nav-label">Demo Pages</span>
+  <a href="index.html" class="demo-nav-link">Home</a>
+  <a href="use-case.html" class="demo-nav-link">Use Case</a>
+  <a href="dashboard-growth-ops.html" class="demo-nav-link">Growth Ops</a>
+  <a href="dashboard-chat.html" class="demo-nav-link">AI Chat</a>
+  <a href="dashboard-projects.html" class="demo-nav-link current">Projects</a>
+  <a href="dashboard-crm.html" class="demo-nav-link">CRM</a>
+  <a href="dashboard-reports.html" class="demo-nav-link">Reports</a>
+</nav>
+
+<script>
+function toggleGroup(btn) {
+  const c = btn.nextElementSibling;
+  const chev = btn.querySelector('.nav-chevron');
+  const open = c.style.display !== 'none';
+  c.style.display = open ? 'none' : 'flex';
+  chev.classList.toggle('open', !open);
+}
+function openModal() { document.getElementById('modal').style.display='flex'; }
+function closeModal() { document.getElementById('modal').style.display='none'; }
+document.getElementById('modal').addEventListener('click', function(e){ if(e.target===this) closeModal(); });
+function createProject(e) {
+  e.preventDefault();
+  closeModal();
+  const grid = document.querySelector('.project-grid');
+  const card = document.createElement('div');
+  card.className = 'project-card';
+  card.innerHTML = `<div class="proj-header"><div><p class="proj-name">${e.target[0].value || 'New Project'}</p><p class="proj-desc" style="margin-top:.25rem;">Just created</p></div><span style="display:flex;align-items:center;gap:.375rem;font-size:.75rem;font-weight:500;color:var(--gray-500);"><span class="status-dot status-draft"></span>Draft</span></div><div class="proj-stats"><div><p class="proj-stat-label">Contacts</p><p class="proj-stat-val">0</p></div><div><p class="proj-stat-label">Emails Sent</p><p class="proj-stat-val">0</p></div><div><p class="proj-stat-label">Replies</p><p class="proj-stat-val">0</p></div></div><div class="proj-footer"><div style="font-size:.75rem;color:var(--gray-400);">Just now</div><div style="display:flex;gap:.5rem;"><button class="btn btn-outline btn-sm">Edit</button><a href="dashboard-growth-ops.html" class="btn btn-primary btn-sm">Launch</a></div></div>`;
+  grid.prepend(card);
+}
+</script>
+</body>
+</html>

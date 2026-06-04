@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reports — AutoClaw Dashboard</title>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    /* KPI cards row */
+    .kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:1.5rem; }
+    @media (max-width:900px) { .kpi-grid { grid-template-columns:repeat(2,1fr); } }
+    @media (max-width:480px) { .kpi-grid { grid-template-columns:1fr 1fr; } }
+    .kpi-card { background:#fff; border:1px solid var(--gray-200); border-radius:.75rem; padding:1.125rem 1.25rem; }
+    .kpi-label { font-size:.75rem; font-weight:500; text-transform:uppercase; letter-spacing:.05em; color:var(--gray-400); margin-bottom:.5rem; }
+    .kpi-value { font-size:1.75rem; font-weight:700; color:var(--gray-900); line-height:1; }
+    .kpi-change { font-size:.75rem; margin-top:.375rem; display:flex; align-items:center; gap:.25rem; }
+    .up   { color:#16a34a; }
+    .down { color:var(--primary); }
+    /* Chart area */
+    .chart-card { background:#fff; border:1px solid var(--gray-200); border-radius:.75rem; padding:1.25rem; margin-bottom:1.5rem; }
+    .chart-title { font-size:.9375rem; font-weight:600; color:var(--gray-900); margin-bottom:1.25rem; display:flex; align-items:center; justify-content:space-between; }
+    /* Bar chart */
+    .bar-chart { display:flex; align-items:flex-end; gap:4px; height:140px; padding:0 .25rem; }
+    .bar-group { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; height:100%; }
+    .bar { border-radius:3px 3px 0 0; width:100%; transition:opacity .15s; cursor:default; }
+    .bar:hover { opacity:.8; }
+    .bar-label { font-size:.625rem; color:var(--gray-400); white-space:nowrap; text-align:center; }
+    /* Line chart (SVG) */
+    .line-chart-wrap { width:100%; overflow:hidden; }
+    /* Campaign table */
+    .campaign-status { display:inline-flex; align-items:center; gap:.375rem; font-size:.8125rem; font-weight:500; }
+    /* Date range */
+    .date-range { display:flex; gap:.375rem; align-items:center; }
+    .date-range-btn { padding:.3125rem .75rem; border:1px solid var(--gray-200); border-radius:.5rem; font-size:.8125rem; font-weight:500; color:var(--gray-600); background:#fff; cursor:pointer; }
+    .date-range-btn.active { background:var(--gray-900); color:#fff; border-color:var(--gray-900); }
+    /* Traffic chart */
+    .traffic-bars { display:flex; align-items:flex-end; gap:3px; height:100px; }
+    .traffic-bar { flex:1; background:var(--red-100); border-radius:2px 2px 0 0; transition:opacity .12s; cursor:default; }
+    .traffic-bar:hover { opacity:.75; }
+    /* Dual column layout */
+    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.5rem; }
+    @media (max-width:768px) { .two-col { grid-template-columns:1fr; } }
+    /* Legend */
+    .legend { display:flex; gap:1rem; font-size:.75rem; color:var(--gray-500); margin-bottom:.75rem; }
+    .legend-item { display:flex; align-items:center; gap:.375rem; }
+    .legend-dot { width:.625rem; height:.625rem; border-radius:50%; }
+  </style>
+</head>
+<body>
+<div class="dashboard-wrap">
+
+  <!-- TOPBAR -->
+  <header class="dashboard-topbar">
+    <div style="display:flex;align-items:center;gap:.75rem;">
+      <a href="index.html" style="font-size:1.25rem;font-weight:700;letter-spacing:-.025em;display:flex;align-items:center;gap:.5rem;">
+        <svg width="32" height="32" viewBox="0 0 64 64" fill="none"><defs><linearGradient id="lr" x1="16" y1="10" x2="46" y2="58" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fb7185"/><stop offset=".52" stop-color="#ef4444"/><stop offset="1" stop-color="#991b1b"/></linearGradient><linearGradient id="lo" x1="6" y1="12" x2="58" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fdba74"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs><path d="M28 17C24 10 18 5 10 2" stroke="#fb923c" stroke-width="2.4" stroke-linecap="round"/><path d="M36 17C40 10 46 5 54 2" stroke="#fb923c" stroke-width="2.4" stroke-linecap="round"/><path d="M21 27C13 26 8 22 4 15C9 13 15 13 20 16C17 11 17 6 19 2C27 6 31 14 31 21" fill="url(#lo)"/><path d="M43 27C51 26 56 22 60 15C55 13 49 13 44 16C47 11 47 6 45 2C37 6 33 14 33 21" fill="url(#lo)"/><path d="M32 16C24.5 16 20 23 20 30C20 36 24 40 32 40C40 40 44 36 44 30C44 23 39.5 16 32 16Z" fill="url(#lr)"/><circle cx="28" cy="24.5" r="2.3" fill="#fff7ed"/><circle cx="36" cy="24.5" r="2.3" fill="#fff7ed"/><circle cx="28.5" cy="24.7" r="1.05" fill="#111827"/><circle cx="36.5" cy="24.7" r="1.05" fill="#111827"/><ellipse cx="32" cy="42" rx="8.5" ry="5.8" fill="#dc2626"/><ellipse cx="32" cy="49" rx="7" ry="4.8" fill="#b91c1c"/></svg>
+        <span><span style="color:var(--primary);">Auto</span>Claw</span>
+      </a>
+    </div>
+    <div style="display:flex;align-items:center;gap:.75rem;">
+      <span style="display:inline-flex;align-items:center;gap:.375rem;padding:.375rem .625rem;border-radius:.5rem;font-size:.75rem;font-weight:500;background:var(--emerald-50);color:var(--emerald-700);border:1px solid var(--emerald-100);">2,450 credits</span>
+      <span style="font-size:.75rem;font-weight:500;background:var(--blue-50);color:var(--blue-700);border:1px solid var(--blue-200);padding:.375rem .625rem;border-radius:.5rem;" class="hide-mobile">TechFlow Solutions</span>
+      <span style="font-size:.875rem;color:var(--gray-600);display:flex;align-items:center;gap:.375rem;" class="hide-mobile">sarah.chen@techflow.io <span class="plan-badge plan-g">G</span></span>
+      <a href="index.html" style="font-size:.875rem;color:var(--gray-500);">Log Out</a>
+    </div>
+  </header>
+
+  <div class="dashboard-body">
+
+    <!-- SIDEBAR -->
+    <aside class="dashboard-sidebar">
+      <nav style="display:flex;flex-direction:column;gap:.125rem;">
+        <a href="dashboard-growth-ops.html" class="nav-link">Growth Ops</a>
+        <a href="dashboard-reports.html" class="nav-link active">Analytics</a>
+        <a href="dashboard-chat.html" class="nav-link">AI Chat</a>
+        <div>
+          <button class="nav-group-btn" onclick="toggleGroup(this)"><span>Intelligent</span><svg class="nav-chevron" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+          <div class="nav-children" style="display:none;"><a href="dashboard-projects.html" class="nav-child">Projects</a><a href="#" class="nav-child">Skills</a><a href="#" class="nav-child">Knowledge</a></div>
+        </div>
+        <div>
+          <button class="nav-group-btn" onclick="toggleGroup(this)"><span>CRM</span><svg class="nav-chevron" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+          <div class="nav-children" style="display:none;"><a href="dashboard-crm.html" class="nav-child">Contacts</a><a href="#" class="nav-child">Companies</a></div>
+        </div>
+        <div>
+          <button class="nav-group-btn" onclick="toggleGroup(this)"><span>Workspace</span><svg class="nav-chevron" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+          <div class="nav-children" style="display:none;"><a href="#" class="nav-child">AI Employee</a><a href="#" class="nav-child">Workflows</a></div>
+        </div>
+        <div>
+          <button class="nav-group-btn" onclick="toggleGroup(this)"><span>Finance</span><svg class="nav-chevron" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+          <div class="nav-children" style="display:none;"><a href="#" class="nav-child">Billing</a><a href="#" class="nav-child">Usage</a></div>
+        </div>
+        <a href="#" class="nav-link" style="margin-top:.25rem;">Help Docs</a>
+      </nav>
+      <div style="margin-top:auto;padding-top:.75rem;"><a href="#" class="referrals-promo" style="display:block;text-decoration:none;"><span style="font-weight:600;color:var(--red-700);">💰 Referrals</span><p style="color:rgba(185,28,28,.65);margin-top:.25rem;font-size:.75rem;line-height:1.4;">5% lifetime commission</p></a></div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="dashboard-main">
+
+      <!-- Page header -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:.75rem;">
+        <div>
+          <h1 style="font-size:1.5rem;font-weight:700;color:var(--gray-900);margin-bottom:.25rem;">Analytics</h1>
+          <p style="font-size:.875rem;color:var(--gray-500);">Campaign performance and pipeline metrics across all projects.</p>
+        </div>
+        <div style="display:flex;gap:.5rem;align-items:center;">
+          <div class="date-range">
+            <button class="date-range-btn" onclick="setRange(this)">7d</button>
+            <button class="date-range-btn active" onclick="setRange(this)">30d</button>
+            <button class="date-range-btn" onclick="setRange(this)">90d</button>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="alert('Export would download a CSV of all report data.')">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="margin-right:.25rem;"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+            Export
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <p class="kpi-label">Total Leads Enriched</p>
+          <p class="kpi-value">1,247</p>
+          <p class="kpi-change up"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5L12 3m0 0l7.5 7.5M12 3v18"/></svg>+18% vs last month</p>
+        </div>
+        <div class="kpi-card">
+          <p class="kpi-label">Emails Sent</p>
+          <p class="kpi-value">3,892</p>
+          <p class="kpi-change up"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5L12 3m0 0l7.5 7.5M12 3v18"/></svg>+24% vs last month</p>
+        </div>
+        <div class="kpi-card">
+          <p class="kpi-label">Reply Rate</p>
+          <p class="kpi-value">8.4%</p>
+          <p class="kpi-change up"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5L12 3m0 0l7.5 7.5M12 3v18"/></svg>+1.2pp vs last month</p>
+        </div>
+        <div class="kpi-card">
+          <p class="kpi-label">Meetings Booked</p>
+          <p class="kpi-value">23</p>
+          <p class="kpi-change up"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5L12 3m0 0l7.5 7.5M12 3v18"/></svg>+5 vs last month</p>
+        </div>
+      </div>
+
+      <!-- Email volume chart + reply rate -->
+      <div class="two-col">
+        <div class="chart-card">
+          <div class="chart-title">
+            <span>Emails Sent — Last 30 Days</span>
+            <span style="font-size:.75rem;font-weight:400;color:var(--gray-400);">Daily</span>
+          </div>
+          <div class="legend" style="margin-bottom:.75rem;">
+            <div class="legend-item"><div class="legend-dot" style="background:#b91c1c;"></div>Initial</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#fca5a5;"></div>Follow-up</div>
+          </div>
+          <div class="bar-chart" id="email-chart"></div>
+          <div style="display:flex;justify-content:space-between;padding:0 .25rem;margin-top:.375rem;">
+            <span style="font-size:.625rem;color:var(--gray-400);">May 5</span>
+            <span style="font-size:.625rem;color:var(--gray-400);">May 20</span>
+            <span style="font-size:.625rem;color:var(--gray-400);">Jun 4</span>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">
+            <span>Reply Rate Trend</span>
+            <span style="font-size:.75rem;font-weight:400;color:var(--gray-400);">Weekly avg</span>
+          </div>
+          <svg class="line-chart-wrap" height="156" viewBox="0 0 400 156" xmlns="http://www.w3.org/2000/svg" id="reply-chart">
+            <!-- Grid lines -->
+            <line x1="0" y1="140" x2="400" y2="140" stroke="#f3f4f6" stroke-width="1"/>
+            <line x1="0" y1="105" x2="400" y2="105" stroke="#f3f4f6" stroke-width="1"/>
+            <line x1="0" y1="70" x2="400" y2="70" stroke="#f3f4f6" stroke-width="1"/>
+            <line x1="0" y1="35" x2="400" y2="35" stroke="#f3f4f6" stroke-width="1"/>
+            <!-- Y labels -->
+            <text x="0" y="144" font-size="9" fill="#9ca3af">0%</text>
+            <text x="0" y="109" font-size="9" fill="#9ca3af">4%</text>
+            <text x="0" y="74" font-size="9" fill="#9ca3af">8%</text>
+            <text x="0" y="39" font-size="9" fill="#9ca3af">12%</text>
+            <!-- Area fill -->
+            <path d="M20,120 L75,110 L130,98 L185,88 L240,72 L295,55 L350,45 L380,38 L380,140 L20,140Z" fill="rgba(220,38,38,.1)"/>
+            <!-- Line -->
+            <polyline points="20,120 75,110 130,98 185,88 240,72 295,55 350,45 380,38" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Dots -->
+            <circle cx="20" cy="120" r="4" fill="#dc2626"/><circle cx="75" cy="110" r="4" fill="#dc2626"/><circle cx="130" cy="98" r="4" fill="#dc2626"/>
+            <circle cx="185" cy="88" r="4" fill="#dc2626"/><circle cx="240" cy="72" r="4" fill="#dc2626"/><circle cx="295" cy="55" r="4" fill="#dc2626"/>
+            <circle cx="350" cy="45" r="4" fill="#dc2626"/><circle cx="380" cy="38" r="4.5" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+            <!-- X labels -->
+            <text x="10" y="155" font-size="9" fill="#9ca3af">W1</text>
+            <text x="68" y="155" font-size="9" fill="#9ca3af">W2</text>
+            <text x="123" y="155" font-size="9" fill="#9ca3af">W3</text>
+            <text x="178" y="155" font-size="9" fill="#9ca3af">W4</text>
+            <text x="233" y="155" font-size="9" fill="#9ca3af">W5</text>
+            <text x="288" y="155" font-size="9" fill="#9ca3af">W6</text>
+            <text x="343" y="155" font-size="9" fill="#9ca3af">W7</text>
+            <text x="370" y="155" font-size="9" fill="#9ca3af">Now</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Website traffic + lead sources -->
+      <div class="two-col">
+        <div class="chart-card">
+          <div class="chart-title">
+            <span>Website Traffic (30d)</span>
+            <span style="font-size:.75rem;font-weight:400;color:var(--gray-400);">via Google Analytics 4</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-bottom:1rem;">
+            <div style="background:var(--gray-50);border-radius:.5rem;padding:.75rem;text-align:center;"><p style="font-size:1.25rem;font-weight:700;color:var(--gray-900);">1,142</p><p style="font-size:.75rem;color:var(--gray-400);">Visitors</p></div>
+            <div style="background:var(--gray-50);border-radius:.5rem;padding:.75rem;text-align:center;"><p style="font-size:1.25rem;font-weight:700;color:var(--gray-900);">1,891</p><p style="font-size:.75rem;color:var(--gray-400);">Sessions</p></div>
+            <div style="background:var(--gray-50);border-radius:.5rem;padding:.75rem;text-align:center;"><p style="font-size:1.25rem;font-weight:700;color:var(--gray-900);">4,213</p><p style="font-size:.75rem;color:var(--gray-400);">Page Views</p></div>
+          </div>
+          <div class="traffic-bars" id="traffic-chart"></div>
+          <div style="display:flex;justify-content:space-between;padding:0 .125rem;margin-top:.375rem;">
+            <span style="font-size:.625rem;color:var(--gray-400);">May 5</span>
+            <span style="font-size:.625rem;color:var(--gray-400);">Jun 4</span>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">Lead Source Breakdown</div>
+          <!-- Horizontal bars -->
+          <div style="display:flex;flex-direction:column;gap:.875rem;">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:.8125rem;margin-bottom:.375rem;"><span style="color:var(--gray-700);">Apollo / Apify Prospecting</span><span style="font-weight:600;">47%</span></div>
+              <div style="height:.5rem;background:var(--gray-100);border-radius:9999px;overflow:hidden;"><div style="height:100%;width:47%;background:#dc2626;border-radius:9999px;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:.8125rem;margin-bottom:.375rem;"><span style="color:var(--gray-700);">Manual Import (CSV)</span><span style="font-weight:600;">22%</span></div>
+              <div style="height:.5rem;background:var(--gray-100);border-radius:9999px;overflow:hidden;"><div style="height:100%;width:22%;background:#f87171;border-radius:9999px;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:.8125rem;margin-bottom:.375rem;"><span style="color:var(--gray-700);">LinkedIn Enrichment</span><span style="font-weight:600;">18%</span></div>
+              <div style="height:.5rem;background:var(--gray-100);border-radius:9999px;overflow:hidden;"><div style="height:100%;width:18%;background:#fca5a5;border-radius:9999px;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:.8125rem;margin-bottom:.375rem;"><span style="color:var(--gray-700);">Hunter / Snov.io</span><span style="font-weight:600;">9%</span></div>
+              <div style="height:.5rem;background:var(--gray-100);border-radius:9999px;overflow:hidden;"><div style="height:100%;width:9%;background:#fecaca;border-radius:9999px;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:.8125rem;margin-bottom:.375rem;"><span style="color:var(--gray-700);">Inbound / Trial</span><span style="font-weight:600;">4%</span></div>
+              <div style="height:.5rem;background:var(--gray-100);border-radius:9999px;overflow:hidden;"><div style="height:100%;width:4%;background:#e5e7eb;border-radius:9999px;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Campaign performance table -->
+      <div class="chart-card">
+        <div class="chart-title" style="margin-bottom:1rem;">Campaign Performance</div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Campaign</th>
+                <th>Project</th>
+                <th>Status</th>
+                <th>Sent</th>
+                <th>Delivered</th>
+                <th>Opened</th>
+                <th>Open Rate</th>
+                <th>Replied</th>
+                <th>Reply Rate</th>
+                <th>Sent Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="font-weight:500;color:var(--gray-900);">SaaS Ops — First Touch</td>
+                <td style="font-size:.8125rem;color:var(--gray-500);">Q1 SaaS Outbound</td>
+                <td><span class="badge badge-green" style="font-size:.7rem;">Sent</span></td>
+                <td>45</td><td>44</td><td>31</td>
+                <td style="font-weight:500;color:#15803d;">70.5%</td>
+                <td>9</td>
+                <td style="font-weight:500;color:#15803d;">20.0%</td>
+                <td style="font-size:.8125rem;color:var(--gray-400);">Jun 1</td>
+              </tr>
+              <tr>
+                <td style="font-weight:500;color:var(--gray-900);">AWS Cloud Tools — Seq 1</td>
+                <td style="font-size:.8125rem;color:var(--gray-500);">AWS Marketplace</td>
+                <td><span class="badge badge-green" style="font-size:.7rem;">Sent</span></td>
+                <td>128</td><td>125</td><td>74</td>
+                <td style="font-weight:500;color:#15803d;">59.2%</td>
+                <td>14</td>
+                <td style="font-weight:500;color:#15803d;">10.9%</td>
+                <td style="font-size:.8125rem;color:var(--gray-400);">May 28</td>
+              </tr>
+              <tr>
+                <td style="font-weight:500;color:var(--gray-900);">Fintech — Cold Outreach</td>
+                <td style="font-size:.8125rem;color:var(--gray-500);">Fintech Decision Makers</td>
+                <td><span class="badge badge-green" style="font-size:.7rem;">Sent</span></td>
+                <td>89</td><td>87</td><td>48</td>
+                <td style="font-weight:500;color:#1d4ed8;">53.9%</td>
+                <td>11</td>
+                <td style="font-weight:500;color:#1d4ed8;">12.4%</td>
+                <td style="font-size:.8125rem;color:var(--gray-400);">May 26</td>
+              </tr>
+              <tr>
+                <td style="font-weight:500;color:var(--gray-900);">Agency Outreach — v2</td>
+                <td style="font-size:.8125rem;color:var(--gray-500);">Agency Lead Gen</td>
+                <td><span class="badge badge-amber" style="font-size:.7rem;">Paused</span></td>
+                <td>67</td><td>64</td><td>22</td>
+                <td style="font-weight:500;">32.8%</td>
+                <td>4</td>
+                <td style="font-weight:500;">6.0%</td>
+                <td style="font-size:.8125rem;color:var(--gray-400);">May 15</td>
+              </tr>
+              <tr>
+                <td style="font-weight:500;color:var(--gray-900);">West Coast — Follow-up #2</td>
+                <td style="font-size:.8125rem;color:var(--gray-500);">West Coast Tech Cos</td>
+                <td><span class="badge badge-gray" style="font-size:.7rem;">Completed</span></td>
+                <td>203</td><td>198</td><td>112</td>
+                <td style="font-weight:500;color:#15803d;">55.2%</td>
+                <td>23</td>
+                <td style="font-weight:500;color:#15803d;">11.3%</td>
+                <td style="font-size:.8125rem;color:var(--gray-400);">Apr 22</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Demo Nav -->
+<nav class="demo-nav">
+  <span class="demo-nav-label">Demo Pages</span>
+  <a href="index.html" class="demo-nav-link">Home</a>
+  <a href="use-case.html" class="demo-nav-link">Use Case</a>
+  <a href="dashboard-growth-ops.html" class="demo-nav-link">Growth Ops</a>
+  <a href="dashboard-chat.html" class="demo-nav-link">AI Chat</a>
+  <a href="dashboard-projects.html" class="demo-nav-link">Projects</a>
+  <a href="dashboard-crm.html" class="demo-nav-link">CRM</a>
+  <a href="dashboard-reports.html" class="demo-nav-link current">Reports</a>
+</nav>
+
+<script>
+function toggleGroup(btn) {
+  const c = btn.nextElementSibling;
+  const chev = btn.querySelector('.nav-chevron');
+  const open = c.style.display !== 'none';
+  c.style.display = open ? 'none' : 'flex';
+  chev.classList.toggle('open', !open);
+}
+function setRange(btn) {
+  document.querySelectorAll('.date-range-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// Generate email bar chart
+(function() {
+  const data = [18,24,32,28,35,41,29,38,45,52,43,48,61,55,68,72,63,79,84,71,88,95,82,98,91,103,87,112,109,124];
+  const followup = data.map(d => Math.round(d * 0.35));
+  const maxVal = Math.max(...data);
+  const chart = document.getElementById('email-chart');
+  data.forEach((d, i) => {
+    const group = document.createElement('div');
+    group.className = 'bar-group';
+    group.innerHTML = `
+      <div class="bar" style="height:${(followup[i]/maxVal)*100}%;background:#fca5a5;" title="Follow-up: ${followup[i]}"></div>
+      <div class="bar" style="height:${((d-followup[i])/maxVal)*100}%;background:#b91c1c;" title="Initial: ${d-followup[i]}"></div>
+    `;
+    chart.appendChild(group);
+  });
+})();
+
+// Generate traffic bars
+(function() {
+  const data = [42,38,51,45,62,58,71,63,48,55,69,75,81,67,73,88,94,82,78,91,105,98,112,87,103,118,125,109,131,142];
+  const maxVal = Math.max(...data);
+  const chart = document.getElementById('traffic-chart');
+  data.forEach(d => {
+    const bar = document.createElement('div');
+    bar.className = 'traffic-bar';
+    bar.style.height = `${(d/maxVal)*100}%`;
+    bar.title = `${d} visitors`;
+    chart.appendChild(bar);
+  });
+})();
+</script>
+</body>
+</html>

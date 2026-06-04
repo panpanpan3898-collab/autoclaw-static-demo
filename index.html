@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoClaw — Outbound Pipeline, Built by AI</title>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    /* Page-specific overrides */
+    .site-header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255,255,255,.96); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--gray-100); height: 4rem;
+    }
+    .site-header .inner {
+      max-width: 80rem; margin: 0 auto; padding: 0 1.5rem;
+      display: flex; align-items: center; justify-content: space-between; height: 100%;
+    }
+    .logo { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.025em; display: flex; align-items: center; gap: 0.5rem; }
+    .logo span.ac { color: var(--primary); }
+    .nav-links { display: flex; align-items: center; gap: 2rem; font-size: 0.875rem; font-weight: 500; color: var(--gray-600); }
+    .nav-links a:hover { color: var(--primary); }
+
+    /* Hero */
+    .hero { padding: 6rem 0 5rem; text-align: center; }
+    .hero-tag { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: #fca5a5; margin-bottom: 1rem; }
+    .hero h1 { font-size: 3.5rem; font-weight: 700; line-height: 1.1; max-width: 50rem; margin: 0 auto 1.5rem; color: #fff; }
+    .hero h1 .highlight { color: #fca5a5; }
+    .hero-desc { font-size: 1.125rem; color: #d1d5db; max-width: 38rem; margin: 0 auto 2.5rem; line-height: 1.7; }
+    .hero-ctas { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .hero-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-top: 5rem; padding-top: 3rem; border-top: 1px solid rgba(239,68,68,.3); max-width: 42rem; margin-left: auto; margin-right: auto; }
+    .hero-stat-value { font-size: 1.875rem; font-weight: 700; color: #fca5a5; }
+    .hero-stat-label { font-size: 0.8125rem; color: rgba(252,224,224,.65); margin-top: 0.25rem; }
+    @media (max-width: 640px) { .hero h1 { font-size: 2.25rem; } .hero-stats { grid-template-columns: repeat(2, 1fr); } }
+
+    /* Trial search section */
+    .trial-section { background: #fff; padding: 4rem 0; border-bottom: 1px solid var(--gray-100); }
+    .trial-title { font-size: 1.75rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .trial-sub { color: var(--gray-500); margin-bottom: 2rem; }
+    .trial-search-row { display: flex; gap: 0.75rem; max-width: 42rem; margin: 0 auto 1.5rem; }
+    .trial-search-row input { flex: 1; }
+
+    /* Best fit */
+    .bestfit-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    @media (max-width: 768px) { .bestfit-cards { grid-template-columns: 1fr; } }
+
+    /* Agents section */
+    .agents-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+    @media (max-width: 900px) { .agents-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px) { .agents-grid { grid-template-columns: 1fr; } }
+    .agent-icon-box {
+      width: 3rem; height: 3rem; background: var(--red-50); border-radius: 0.5rem;
+      display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;
+      color: var(--primary); transition: background .15s, color .15s;
+    }
+    .card:hover .agent-icon-box { background: var(--primary); color: #fff; }
+
+    /* Steps */
+    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; max-width: 56rem; margin: 0 auto; text-align: center; }
+    @media (max-width: 640px) { .steps-grid { grid-template-columns: 1fr; } }
+    .step-circle { width: 3.5rem; height: 3.5rem; background: var(--primary); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; font-weight: 700; margin: 0 auto 1rem; }
+    .powered-by { margin-top: 4rem; background: #fff; border-radius: 0.75rem; padding: 2rem; border: 1px solid var(--gray-100); max-width: 42rem; margin-left: auto; margin-right: auto; }
+    .powered-by-label { text-align: center; font-size: 0.75rem; font-weight: 500; color: var(--gray-400); margin-bottom: 1rem; text-transform: uppercase; letter-spacing: .05em; }
+    .tech-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+    .tech-tag { background: var(--gray-50); border: 1px solid var(--gray-100); border-radius: 0.5rem; padding: 0.375rem 0.875rem; font-size: 0.875rem; font-weight: 500; color: var(--gray-600); }
+
+    /* Follow-up cards */
+    .followup-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+    @media (max-width: 900px) { .followup-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .followup-grid { grid-template-columns: 1fr; } }
+
+    /* Launch cards */
+    .launch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    @media (max-width: 640px) { .launch-grid { grid-template-columns: 1fr; } }
+
+    /* Case studies */
+    .cases-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+    @media (max-width: 768px) { .cases-grid { grid-template-columns: 1fr; } }
+    .case-card { border-radius: 0.75rem; border: 1px solid var(--gray-100); overflow: hidden; transition: box-shadow .15s; }
+    .case-card:hover { box-shadow: 0 10px 15px -3px rgba(0,0,0,.1); }
+    .case-header { background: linear-gradient(to right, #dc2626, #b91c1c); padding: 1.5rem; color: #fff; }
+    .case-industry { font-size: 0.7rem; text-transform: uppercase; letter-spacing: .08em; color: #fecaca; margin-bottom: 0.375rem; }
+    .case-company { font-size: 1.5rem; font-weight: 700; }
+    .case-body { padding: 1.5rem; }
+
+    /* Pricing */
+    .pricing-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; max-width: 72rem; margin: 0 auto; }
+    @media (max-width: 1024px) { .pricing-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px) { .pricing-grid { grid-template-columns: 1fr; } }
+    .pricing-card { background: #fff; border: 1px solid var(--gray-200); border-radius: 0.75rem; padding: 2rem; display: flex; flex-direction: column; }
+    .pricing-card.highlight { background: var(--primary); border-color: transparent; box-shadow: 0 0 0 4px var(--red-200); transform: scale(1.04); }
+    .plan-name  { font-size: 1.125rem; font-weight: 600; margin-bottom: 0.25rem; }
+    .plan-price { font-size: 2.25rem; font-weight: 700; }
+    .plan-per   { font-size: 0.875rem; margin-left: 0.25rem; }
+    .plan-desc  { font-size: 0.875rem; margin-bottom: 1.5rem; }
+    .plan-features { flex: 1; margin-bottom: 2rem; display: flex; flex-direction: column; gap: 0.75rem; }
+    .plan-feat  { display: flex; align-items: flex-start; gap: 0.5rem; font-size: 0.875rem; }
+    .pricing-card:not(.highlight) .plan-name  { color: var(--gray-500); }
+    .pricing-card:not(.highlight) .plan-price { color: var(--gray-900); }
+    .pricing-card:not(.highlight) .plan-per   { color: var(--gray-400); }
+    .pricing-card:not(.highlight) .plan-desc  { color: var(--gray-500); }
+    .pricing-card.highlight .plan-name  { color: #fecaca; }
+    .pricing-card.highlight .plan-price { color: #fff; }
+    .pricing-card.highlight .plan-per   { color: #fecaca; }
+    .pricing-card.highlight .plan-desc  { color: #fecaca; }
+    .pricing-card.highlight .plan-feat  { color: #fff; }
+
+    /* Signup section */
+    .signup-form-card { background: rgba(255,255,255,.1); backdrop-filter: blur(12px); border-radius: 0.75rem; padding: 2rem; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 480px) { .form-row-2 { grid-template-columns: 1fr; } }
+    .form-label { display: block; font-size: 0.875rem; font-weight: 500; color: #d1d5db; margin-bottom: 0.375rem; }
+    .checkbox-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    .checkbox-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; color: #d1d5db; cursor: pointer; }
+    .checkbox-item input { accent-color: var(--primary); }
+
+    /* Footer */
+    .footer { background: var(--slate-900); color: var(--gray-400); border-top: 1px solid #1f2937; padding: 3rem 0; }
+    .footer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; }
+    @media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
+    .footer-col-title { font-weight: 600; color: #fff; margin-bottom: 0.75rem; font-size: 0.875rem; }
+    .footer-links { display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.875rem; }
+    .footer-links a:hover { color: #fff; }
+    .footer-bottom { border-top: 1px solid #1f2937; margin-top: 2rem; padding-top: 2rem; text-align: center; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+    .footer-bottom a:hover { color: #fff; }
+    .footer-sep { color: #374151; }
+  </style>
+</head>
+<body>
+
+<!-- ========================= HEADER ========================= -->
+<header class="site-header">
+  <div class="inner">
+    <a href="index.html" class="logo">
+      <svg width="40" height="40" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="lR" x1="16" y1="10" x2="46" y2="58" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fb7185"/><stop offset=".52" stop-color="#ef4444"/><stop offset="1" stop-color="#991b1b"/></linearGradient>
+          <linearGradient id="lO" x1="6" y1="12" x2="58" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fdba74"/><stop offset="1" stop-color="#f97316"/></linearGradient>
+        </defs>
+        <path d="M28 17C24 10 18 5 10 2" stroke="#fb923c" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M36 17C40 10 46 5 54 2" stroke="#fb923c" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M30 18C28 9 25 4 21 1" stroke="#fdba74" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M34 18C36 9 39 4 43 1" stroke="#fdba74" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M21 27C13 26 8 22 4 15C9 13 15 13 20 16C17 11 17 6 19 2C27 6 31 14 31 21" fill="url(#lO)"/>
+        <path d="M43 27C51 26 56 22 60 15C55 13 49 13 44 16C47 11 47 6 45 2C37 6 33 14 33 21" fill="url(#lO)"/>
+        <path d="M24 24L16 19" stroke="#dc2626" stroke-width="2.7" stroke-linecap="round"/>
+        <path d="M40 24L48 19" stroke="#dc2626" stroke-width="2.7" stroke-linecap="round"/>
+        <path d="M32 16C24.5 16 20 23 20 30C20 36 24 40 32 40C40 40 44 36 44 30C44 23 39.5 16 32 16Z" fill="url(#lR)"/>
+        <path d="M26 21C27.8 19 29.8 18 32 18C34.2 18 36.2 19 38 21" stroke="#fecaca" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="28" cy="24.5" r="2.3" fill="#fff7ed"/>
+        <circle cx="36" cy="24.5" r="2.3" fill="#fff7ed"/>
+        <circle cx="28.5" cy="24.7" r="1.05" fill="#111827"/>
+        <circle cx="36.5" cy="24.7" r="1.05" fill="#111827"/>
+        <ellipse cx="32" cy="42" rx="8.5" ry="5.8" fill="#dc2626"/>
+        <ellipse cx="32" cy="49" rx="7" ry="4.8" fill="#b91c1c"/>
+        <ellipse cx="32" cy="55" rx="5.5" ry="3.8" fill="#991b1b"/>
+        <path d="M27 58C29 61 30.5 62 32 62C33.5 62 35 61 37 58" stroke="#7f1d1d" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M23 35L15 39" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>
+        <path d="M24 40L15 45" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>
+        <path d="M25 45L17 50" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>
+        <path d="M41 35L49 39" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>
+        <path d="M40 40L49 45" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>
+        <path d="M39 45L47 50" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span><span class="ac">Auto</span>Claw</span>
+    </a>
+    <nav class="nav-links hide-mobile">
+      <a href="#agents">AI Employee</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="use-case.html">Use Cases</a>
+      <a href="#pricing">Pricing</a>
+      <a href="dashboard-growth-ops.html">Dashboard</a>
+    </nav>
+    <a href="dashboard-growth-ops.html" class="btn btn-primary btn-sm hide-mobile">Get Started</a>
+  </div>
+</header>
+
+<!-- ========================= HERO ========================= -->
+<section class="hero hero-gradient">
+  <div class="container">
+    <p class="hero-tag">B2B Lead Generation For US Teams</p>
+    <h1>Outbound Pipeline, <span class="highlight">Built by AutoClaw</span></h1>
+    <p class="hero-desc">AutoClaw helps US-facing B2B teams find qualified buyers, enrich contact data, launch cold email sequences, and keep follow-up moving without adding SDR headcount.</p>
+    <div class="hero-ctas">
+      <a href="dashboard-growth-ops.html" class="btn btn-primary btn-lg">Get Sample Leads</a>
+      <a href="#how-it-works" class="btn btn-secondary btn-lg">Book Sales Call</a>
+    </div>
+    <div class="hero-stats">
+      <div><p class="hero-stat-value">300+</p><p class="hero-stat-label">AI Models (LLM, Image, Video, Audio)</p></div>
+      <div><p class="hero-stat-value">30+</p><p class="hero-stat-label">Pre-built AI Employee Skills</p></div>
+      <div><p class="hero-stat-value">24/7</p><p class="hero-stat-label">Autonomous Operation</p></div>
+      <div><p class="hero-stat-value">10K+</p><p class="hero-stat-label">Emails/Month Capacity</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= TRIAL LEAD SEARCH ========================= -->
+<section class="trial-section" id="try-it">
+  <div class="container-md">
+    <div class="text-center">
+      <h2 class="trial-title">Get Sample Leads For Your ICP</h2>
+      <p class="trial-sub">Describe your target buyer in the US market or enter your website. We will return matching leads instantly.</p>
+    </div>
+    <div class="trial-search-row">
+      <input class="input" type="text" id="trial-input" placeholder="e.g. 'Operations managers at HVAC companies in Texas' or 'https://yourcompany.com'" />
+      <button class="btn btn-primary" onclick="runTrialSearch()" style="white-space:nowrap;">Find Leads</button>
+    </div>
+    <!-- Sample results table -->
+    <div id="trial-results" style="display:none;">
+      <p style="font-size:.875rem; color:var(--gray-500); margin-bottom:.75rem;"><strong style="color:var(--gray-900);">8 leads found</strong> · Sign up to reveal full contact details and start outreach</p>
+      <div class="table-wrap hide-mobile">
+        <table class="data-table">
+          <thead><tr><th>Name</th><th>Company</th><th>Title</th><th>Email</th></tr></thead>
+          <tbody>
+            <tr><td>James Mitchell</td><td>Arctic Air Systems</td><td>VP of Operations</td><td style="filter:blur(4px);user-select:none;">j.mitchell@arcticair.com</td></tr>
+            <tr><td>Sandra Torres</td><td>Lone Star HVAC</td><td>Procurement Manager</td><td style="filter:blur(4px);user-select:none;">storres@lonestar-hvac.com</td></tr>
+            <tr><td>Robert Huang</td><td>ComfortFirst Solutions</td><td>Director of Operations</td><td style="filter:blur(4px);user-select:none;">r.huang@comfortfirst.io</td></tr>
+            <tr><td>Emily Carter</td><td>Texas Climate Control</td><td>Operations Manager</td><td style="filter:blur(4px);user-select:none;">ecarter@txclimate.com</td></tr>
+            <tr><td>Michael Park</td><td>Gulf Coast HVAC</td><td>Purchasing Director</td><td style="filter:blur(4px);user-select:none;">m.park@gulfcoasthvac.net</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:1.5rem; text-align:center; background:linear-gradient(to right,var(--red-50),#fff7ed); border:1px solid var(--red-200); border-radius:.75rem; padding:1.5rem;">
+        <p style="color:var(--gray-600);margin-bottom:.75rem;">Sign up free to reveal all contacts and start outreach</p>
+        <a href="dashboard-growth-ops.html" class="btn btn-primary">Reveal Contacts &amp; Start Outreach</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= BEST FIT ========================= -->
+<section class="section" style="background:var(--gray-50);">
+  <div class="container">
+    <div class="text-center" style="margin-bottom:3rem;">
+      <h2 style="font-size:2.25rem;font-weight:700;margin-bottom:1rem;">Best Fit For Your First Outbound Win</h2>
+      <p style="font-size:1.125rem;color:var(--gray-500);max-width:48rem;margin:0 auto;">AutoClaw is strongest when the sales motion is clear, the deal size is meaningful, and your team needs more pipeline without hiring more SDRs.</p>
+    </div>
+    <div class="bestfit-cards">
+      <div style="border-radius:1rem;border:1px solid var(--gray-200);background:#fff;padding:1.5rem;box-shadow:0 1px 3px rgba(0,0,0,.05);">
+        <h3 style="font-size:1.125rem;font-weight:600;margin-bottom:.75rem;">Founder-led B2B SaaS</h3>
+        <p style="font-size:.875rem;line-height:1.7;color:var(--gray-600);">You already know your buyer and offer. You need qualified meetings, not another generic marketing tool.</p>
+      </div>
+      <div style="border-radius:1rem;border:1px solid var(--gray-200);background:#fff;padding:1.5rem;box-shadow:0 1px 3px rgba(0,0,0,.05);">
+        <h3 style="font-size:1.125rem;font-weight:600;margin-bottom:.75rem;">Agencies And Service Firms</h3>
+        <p style="font-size:.875rem;line-height:1.7;color:var(--gray-600);">You sell high-ticket services and need a repeatable way to find accounts, reach decision makers, and keep follow-up moving.</p>
+      </div>
+      <div style="border-radius:1rem;border:1px solid var(--gray-200);background:#fff;padding:1.5rem;box-shadow:0 1px 3px rgba(0,0,0,.05);">
+        <h3 style="font-size:1.125rem;font-weight:600;margin-bottom:.75rem;">Exporters Targeting North America</h3>
+        <p style="font-size:.875rem;line-height:1.7;color:var(--gray-600);">You want more US buyers, distributors, or partners and need a system for list building, contact enrichment, and outbound execution.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= AGENTS ========================= -->
+<section class="section" id="agents" style="background:#fff;">
+  <div class="container">
+    <div class="text-center" style="margin-bottom:4rem;">
+      <h2 style="font-size:2.25rem;font-weight:700;margin-bottom:1rem;">The Revenue Ops Stack Behind AutoClaw</h2>
+      <p style="font-size:1.125rem;color:var(--gray-500);max-width:38rem;margin:0 auto;">Each workflow handles one part of outbound execution: finding accounts, enriching contacts, sending campaigns, and keeping follow-up alive until your team gets replies and meetings.</p>
+    </div>
+    <div class="agents-grid">
+
+      <div class="card" style="transition:all .2s;">
+        <div class="agent-icon-box">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"/></svg>
+        </div>
+        <h3 style="font-size:1.125rem;font-weight:600;margin-bottom:.5rem;">Cold Email Sequences</h3>
+        <p style="color:var(--gray-500);font-size:.875rem;line-height:1.7;">Launch personalized outbound campaigns, follow-up logic, and reply-aware sequences through your existing email stack.</p>
+      </div>
+
+      <div class="card" style="transition:all .2s;">
+        <div class="agent-icon-box">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418"/></svg>
+        </div>
+        <h3 style="font-size:1.125rem;font-weight:600;margin-bottom:.5rem;">Account Research</h3>
+        <p style="color:var(--gray-500);font-size:.875rem;line-height:1.7;">Pull website, positioning, and market context so messages are based on the account instead of generic templates.</p>
+      </div>
+
+      <div class="card" style="transition:all .2s;">
+        <div class="agent-icon-box">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/></svg>
+        </div>
+        <h3 style="font-size:1.125rem;font-weight:600;margin-bottom:.5rem;">Lead Prospecting</h3>
+        <p style="color:var(--gray-500);font-size:.875rem;line-height:1.7;">Finds qualified B2B leads from web research, imports to CRM, and enriches contact data automatically.</p>
+      </div>
+
+      <div class="card" style="transition:all .2s;">
+        <div class="agent-icon-box">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/></svg>
+        </div>
+        <h3 style="font-size:1.125rem;font-weight:600;margin-bottom:.5rem;">Multi-channel Touchpoints</h3>
+        <p style="color:var(--gray-500);font-size:.875rem;line-height:1.7;">Coordinate light LinkedIn and social touchpoints around outbound so prospects see a consistent message across channels.</p>
+      </div>
+
+      <div class="card" style="transition:all .2s;">
+        <div class="agent-icon-box">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z M6 6h.008v.008H6V6z"/></svg>
+        </div>
+        <h3 style="font-size:1.125rem;font-weight:600;margin-bottom:.5rem;">Campaign Control</h3>
+        <p style="color:var(--gray-500);font-size:.875rem;line-height:1.7;">Track performance, monitor workflow health, and keep outbound execution organized across accounts, campaigns, and projects.</p>
+      </div>
+
+      <div class="card" style="transition:all .2s;">
+        <div class="agent-icon-box">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+        </div>
+        <h3 style="font-size:1.125rem;font-weight:600;margin-bottom:.5rem;">Follow-up Automation</h3>
+        <p style="color:var(--gray-500);font-size:.875rem;line-height:1.7;">Track engagement, trigger follow-ups, update CRM state, and keep warm opportunities from stalling.</p>
+      </div>
+
+      <div class="card" style="transition:all .2s; grid-column: span 1;">
+        <div class="agent-icon-box">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75"/></svg>
+        </div>
+        <h3 style="font-size:1.125rem;font-weight:600;margin-bottom:.5rem;">Ops Orchestrator</h3>
+        <p style="color:var(--gray-500);font-size:.875rem;line-height:1.7;">Coordinate prospecting, enrichment, outreach, and reporting so the system runs like one outbound engine instead of disconnected tools.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ========================= HOW IT WORKS ========================= -->
+<section class="section" id="how-it-works" style="background:var(--gray-50);">
+  <div class="container">
+    <div class="text-center" style="margin-bottom:4rem;">
+      <h2 style="font-size:2.25rem;font-weight:700;margin-bottom:1rem;">How AutoClaw Runs Outbound</h2>
+      <p style="font-size:1.125rem;color:var(--gray-500);max-width:38rem;margin:0 auto;">Start with your ICP and offer. AutoClaw turns that into a repeatable outbound workflow for the US market.</p>
+    </div>
+    <div class="steps-grid">
+      <div>
+        <div class="step-circle">1</div>
+        <h3 style="font-size:1.125rem;font-weight:600;margin-bottom:.5rem;">Define Your ICP</h3>
+        <p style="color:var(--gray-500);font-size:.875rem;line-height:1.7;">Tell us which companies you want to reach, who buys, and what offer you want in front of them.</p>
+      </div>
+      <div>
+        <div class="step-circle">2</div>
+        <h3 style="font-size:1.125rem;font-weight:600;margin-bottom:.5rem;">Build Lead Lists And Sequences</h3>
+        <p style="color:var(--gray-500);font-size:.875rem;line-height:1.7;">AutoClaw finds target accounts, enriches contacts, drafts outbound messaging, and prepares campaigns for launch.</p>
+      </div>
+      <div>
+        <div class="step-circle">3</div>
+        <h3 style="font-size:1.125rem;font-weight:600;margin-bottom:.5rem;">Launch And Optimize</h3>
+        <p style="color:var(--gray-500);font-size:.875rem;line-height:1.7;">Campaigns run on schedule, follow-ups stay active, and your team gets reports on leads, replies, and pipeline movement.</p>
+      </div>
+    </div>
+    <div class="powered-by">
+      <p class="powered-by-label">Powered By</p>
+      <div class="tech-tags">
+        <span class="tech-tag">Claude AI</span>
+        <span class="tech-tag">Brevo Email</span>
+        <span class="tech-tag">HubSpot CRM</span>
+        <span class="tech-tag">GitHub</span>
+        <span class="tech-tag">X / Twitter</span>
+        <span class="tech-tag">Docker</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= LAUNCH CARDS ========================= -->
+<section class="section" style="background:#fff;border-top:1px solid var(--gray-100);border-bottom:1px solid var(--gray-100);">
+  <div class="container">
+    <div class="text-center" style="margin-bottom:3rem;">
+      <h2 style="font-size:2.25rem;font-weight:700;margin-bottom:1rem;">What You Can Launch In 14 Days</h2>
+      <p style="font-size:1.125rem;color:var(--gray-500);max-width:48rem;margin:0 auto;">For teams that want more than software access, AutoClaw can be set up as a working outbound system with a clear first milestone.</p>
+    </div>
+    <div class="launch-grid">
+      <div class="card-dark">
+        <p style="font-size:.875rem;font-weight:600;color:#fca5a5;margin-bottom:.75rem;">01</p>
+        <h3 style="font-size:1.25rem;font-weight:600;margin-bottom:.75rem;">ICP And Offer Setup</h3>
+        <p style="font-size:.875rem;line-height:1.7;color:#94a3b8;">We define the buyer, market, and positioning so the campaign is built around a real offer instead of generic outreach.</p>
+      </div>
+      <div class="card-dark">
+        <p style="font-size:.875rem;font-weight:600;color:#fca5a5;margin-bottom:.75rem;">02</p>
+        <h3 style="font-size:1.25rem;font-weight:600;margin-bottom:.75rem;">Lead List And Message Pack</h3>
+        <p style="font-size:.875rem;line-height:1.7;color:#94a3b8;">You get target accounts, enriched contacts, and outbound copy your team can review and start using immediately.</p>
+      </div>
+      <div class="card-dark">
+        <p style="font-size:.875rem;font-weight:600;color:#fca5a5;margin-bottom:.75rem;">03</p>
+        <h3 style="font-size:1.25rem;font-weight:600;margin-bottom:.75rem;">Live Outreach Workflow</h3>
+        <p style="font-size:.875rem;line-height:1.7;color:#94a3b8;">We configure the workflow for prospecting, follow-up, and reporting so you can start creating pipeline instead of assembling tools.</p>
+      </div>
+    </div>
+    <div style="margin-top:2.5rem;text-align:center;">
+      <a href="#signup" class="btn btn-primary btn-lg">Book Sales Call</a>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= FOLLOW-UP CADENCE ========================= -->
+<section class="section" style="background:var(--gray-50);">
+  <div class="container">
+    <div class="text-center" style="margin-bottom:3rem;">
+      <h2 style="font-size:2.25rem;font-weight:700;margin-bottom:1rem;">Follow-up Cadence That Actually Moves Deals</h2>
+      <p style="font-size:1.125rem;color:var(--gray-500);max-width:48rem;margin:0 auto;">Most early conversations die because nobody owns the waiting time. AutoClaw is designed around a simple follow-up rhythm so the next step is always clear.</p>
+    </div>
+    <div class="followup-grid">
+      <div style="border-radius:1rem;border:1px solid var(--gray-200);background:#fff;padding:1.5rem;box-shadow:0 1px 3px rgba(0,0,0,.05);">
+        <p style="font-size:.875rem;font-weight:600;color:var(--red-600);margin-bottom:.75rem;">Day 0</p>
+        <h3 style="font-size:1.125rem;font-weight:600;margin-bottom:.75rem;">Send sample leads</h3>
+        <p style="font-size:.875rem;line-height:1.7;color:var(--gray-600);">Use the free sample list or ICP preview to start the conversation with something concrete instead of a generic pitch.</p>
+      </div>
+      <div style="border-radius:1rem;border:1px solid var(--gray-200);background:#fff;padding:1.5rem;box-shadow:0 1px 3px rgba(0,0,0,.05);">
+        <p style="font-size:.875rem;font-weight:600;color:var(--red-600);margin-bottom:.75rem;">Day 2</p>
+        <h3 style="font-size:1.125rem;font-weight:600;margin-bottom:.75rem;">First follow-up</h3>
+        <p style="font-size:.875rem;line-height:1.7;color:var(--gray-600);">Check whether the list matches their market and offer a short call to scope the real outbound setup.</p>
+      </div>
+      <div style="border-radius:1rem;border:1px solid var(--gray-200);background:#fff;padding:1.5rem;box-shadow:0 1px 3px rgba(0,0,0,.05);">
+        <p style="font-size:.875rem;font-weight:600;color:var(--red-600);margin-bottom:.75rem;">Day 5</p>
+        <h3 style="font-size:1.125rem;font-weight:600;margin-bottom:.75rem;">Setup proposal</h3>
+        <p style="font-size:.875rem;line-height:1.7;color:var(--gray-600);">If there is interest, move to a simple 14-day setup proposal with deliverables, timeline, and expected first milestone.</p>
+      </div>
+      <div style="border-radius:1rem;border:1px solid var(--gray-200);background:#fff;padding:1.5rem;box-shadow:0 1px 3px rgba(0,0,0,.05);">
+        <p style="font-size:.875rem;font-weight:600;color:var(--red-600);margin-bottom:.75rem;">Day 7</p>
+        <h3 style="font-size:1.125rem;font-weight:600;margin-bottom:.75rem;">Decision follow-up</h3>
+        <p style="font-size:.875rem;line-height:1.7;color:var(--gray-600);">Ask for a yes, a no, or a later date. Keep the pipeline clean instead of letting warm deals disappear.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= CASE STUDIES ========================= -->
+<section class="section" id="cases" style="background:#fff;">
+  <div class="container">
+    <div class="text-center" style="margin-bottom:4rem;">
+      <h2 style="font-size:2.25rem;font-weight:700;margin-bottom:1rem;">Running On Live B2B Accounts</h2>
+      <p style="font-size:1.125rem;color:var(--gray-500);max-width:38rem;margin:0 auto;">These teams use AutoClaw to execute outbound and workflow automation with less manual prospecting and follow-up.</p>
+    </div>
+    <div class="cases-grid">
+      <div class="case-card">
+        <div class="case-header">
+          <p class="case-industry">B2B Wholesale / E-Commerce</p>
+          <h3 class="case-company">DK Wholesale</h3>
+        </div>
+        <div class="case-body">
+          <div style="margin-bottom:1rem;"><span class="badge badge-red">4 Workflows</span></div>
+          <p style="color:var(--gray-500);font-size:.875rem;line-height:1.7;">Outbound workflows identified target wholesale accounts, enriched buyer contacts, and kept follow-up moving with weekly execution summaries.</p>
+        </div>
+      </div>
+      <div class="case-card">
+        <div class="case-header">
+          <p class="case-industry">Industrial Safety / PPE</p>
+          <h3 class="case-company">US ProGlove</h3>
+        </div>
+        <div class="case-body">
+          <div style="margin-bottom:1rem;"><span class="badge badge-red">3 Workflows</span></div>
+          <p style="color:var(--gray-500);font-size:.875rem;line-height:1.7;">Lead generation and cold email workflows produced qualified B2B contacts and launched outbound campaigns for a US sales pipeline.</p>
+        </div>
+      </div>
+      <a href="use-case.html" class="case-card" style="display:block;">
+        <div class="case-header">
+          <p class="case-industry">Legal Services SaaS</p>
+          <h3 class="case-company">GPULaw</h3>
+        </div>
+        <div class="case-body">
+          <div style="margin-bottom:1rem;"><span class="badge badge-red">1 Workflow</span></div>
+          <p style="color:var(--gray-500);font-size:.875rem;line-height:1.7;">AutoClaw handled account research, campaign ops, and recurring workflow reporting so the team could focus on closing instead of list building.</p>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= PRICING ========================= -->
+<section class="section" id="pricing" style="background:var(--gray-50);">
+  <div class="container">
+    <div class="text-center" style="margin-bottom:4rem;">
+      <h2 style="font-size:2.25rem;font-weight:700;margin-bottom:1rem;">Pricing For Teams Growing Pipeline</h2>
+      <p style="font-size:1.125rem;color:var(--gray-500);max-width:38rem;margin:0 auto;">Start with self-serve lead generation, then move into managed outbound and custom workflow support as volume grows.</p>
+    </div>
+    <div class="pricing-grid" style="margin-top:2rem;">
+
+      <!-- Starter -->
+      <div class="pricing-card">
+        <p class="plan-name">Starter</p>
+        <div style="margin-bottom:1rem;"><span class="plan-price">Free</span></div>
+        <p class="plan-desc">Validate your ICP and pull sample leads</p>
+        <ul class="plan-features">
+          <li class="plan-feat"><svg width="20" height="20" fill="none" stroke="#22c55e" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Unlimited workflows</li>
+          <li class="plan-feat"><svg width="20" height="20" fill="none" stroke="#22c55e" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Unlimited emails via SMTP*</li>
+          <li class="plan-feat"><svg width="20" height="20" fill="none" stroke="#22c55e" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Unlimited contacts</li>
+          <li class="plan-feat"><svg width="20" height="20" fill="none" stroke="#22c55e" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>17 LLM models (Qwen, Llama &amp; more)</li>
+          <li class="plan-feat"><svg width="20" height="20" fill="none" stroke="#22c55e" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Social media automation</li>
+          <li class="plan-feat"><svg width="20" height="20" fill="none" stroke="#22c55e" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Team collaboration (up to 5 members)</li>
+          <li class="plan-feat"><svg width="20" height="20" fill="none" stroke="#22c55e" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Dashboard and campaign reports</li>
+        </ul>
+        <a href="dashboard-growth-ops.html" class="btn btn-primary w-full">Get Started Free</a>
+      </div>
+
+      <!-- Growth (highlighted) -->
+      <div class="pricing-card highlight">
+        <p class="plan-name">Growth</p>
+        <div style="margin-bottom:1rem;"><span class="plan-price">$79</span><span class="plan-per">/month</span></div>
+        <p class="plan-desc">For founder-led outbound and lean sales teams</p>
+        <ul class="plan-features">
+          <li class="plan-feat"><svg width="20" height="20" fill="none" stroke="#fca5a5" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Unlimited outbound workflows</li>
+          <li class="plan-feat"><svg width="20" height="20" fill="none" stroke="#fca5a5" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Unlimited contacts</li>
+          <li class="plan-feat"><svg width="20" height="20" fill="none" stroke="#fca5a5" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Free high-speed models (Qwen, Llama)</li>
+          <li class="plan-feat"><svg width="20" height="20" fill="none" stroke="#fca5a5" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>BYOK — 300+ premium models</li>
+          <li class="plan-feat"><svg width="20" height="20" fill="none" stroke="#fca5a5" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Brevo, SendGrid &amp; email integrations</li>
+          <li class="plan-feat"><svg width="20" height="20" fill="none" stroke="#fca5a5" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>CRM integration (HubSpot, Twenty)</li>
+          <li class="plan-feat"><svg width="20" height="20" fill="none" stroke="#fca5a5" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Unlimited team collaboration</li>
+          <li class="plan-feat"><svg width="20" height="20" fill="none" stroke="#fca5a5" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Priority support</li>
+        </ul>
+        <a href="dashboard-growth-ops.html" class="btn w-full" style="background:#fff;color:var(--primary);">Start Outbound Setup</a>
+      </div>
+
+      <!-- Scale -->
+      <div class="pricing-card">
+        <p class="plan-name">Scale</p>
+        <div style="margin-bottom:1rem;"><span class="plan-price">$299</span><span class="plan-per">/month</span></div>
+        <p class="plan-desc">For teams running recurring outbound every month</p>
+        <ul class="plan-features">
+          <li class="plan-feat"><svg width="20" height="20" fill="none" stroke="#22c55e" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Unlimited outbound workflows</li>
+          <li class="plan-feat"><svg width="20" height="20" fill="none" stroke="#22c55e" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Brevo, SendGrid integrations</li>
+          <li class="plan-feat"><svg width="20" height="20" fill="none" stroke="#22c55e" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Custom workflow development</li>
+          <li class="plan-feat"><svg width="20" height="20" fill="none" stroke="#22c55e" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Multi-channel outbound campaigns</li>
+          <li class="plan-feat"><svg width="20" height="20" fill="none" stroke="#22c55e" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Advanced analytics and reporting</li>
+          <li class="plan-feat"><svg width="20" height="20" fill="none" stroke="#22c55e" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Unlimited team collaboration</li>
+          <li class="plan-feat"><svg width="20" height="20" fill="none" stroke="#22c55e" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Dedicated support</li>
+        </ul>
+        <a href="dashboard-growth-ops.html" class="btn btn-primary w-full">Start Outbound Setup</a>
+      </div>
+
+      <!-- Enterprise -->
+      <div class="pricing-card">
+        <p class="plan-name">Enterprise</p>
+        <div style="margin-bottom:1rem;"><span class="plan-price">Custom</span></div>
+        <p class="plan-desc">Starting at $20K+/year, annual contract</p>
+        <ul class="plan-features">
+          <li class="plan-feat"><svg width="20" height="20" fill="none" stroke="#22c55e" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Everything in Scale</li>
+          <li class="plan-feat"><svg width="20" height="20" fill="none" stroke="#22c55e" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Dedicated infrastructure</li>
+          <li class="plan-feat"><svg width="20" height="20" fill="none" stroke="#22c55e" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Custom workflow training</li>
+          <li class="plan-feat"><svg width="20" height="20" fill="none" stroke="#22c55e" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>SLA &amp; uptime guarantee</li>
+          <li class="plan-feat"><svg width="20" height="20" fill="none" stroke="#22c55e" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>SSO &amp; advanced security</li>
+          <li class="plan-feat"><svg width="20" height="20" fill="none" stroke="#22c55e" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>On-premise deployment option</li>
+          <li class="plan-feat"><svg width="20" height="20" fill="none" stroke="#22c55e" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>White-label option</li>
+        </ul>
+        <a href="#signup" class="btn btn-primary w-full">Book Sales Call</a>
+      </div>
+
+    </div>
+    <p style="font-size:.75rem;color:var(--gray-400);text-align:center;margin-top:3rem;">*SMTP sending subject to your provider's policy (e.g. Gmail ~100/day, Outlook ~300/day).</p>
+  </div>
+</section>
+
+<!-- ========================= SIGNUP ========================= -->
+<section class="section signup-gradient" id="signup">
+  <div class="container-sm" style="text-align:center;">
+    <h2 style="font-size:2.25rem;font-weight:700;color:#fff;margin-bottom:1rem;">Launch Your Outbound System</h2>
+    <p style="font-size:1.125rem;color:#d1d5db;margin-bottom:2rem;">Tell us your ICP, offer, and website. We will help you set up lead generation and outbound workflows for the US market.</p>
+    <div class="signup-form-card" style="text-align:left;">
+      <form onsubmit="submitSignup(event)">
+        <div class="form-row-2" style="margin-bottom:1rem;">
+          <div><label class="form-label">Your Name</label><input class="input-glass" type="text" placeholder="John Doe" /></div>
+          <div><label class="form-label">Email</label><input class="input-glass" type="email" placeholder="you@company.com" /></div>
+        </div>
+        <div style="margin-bottom:1rem;"><label class="form-label">Product / Company Name</label><input class="input-glass" type="text" placeholder="Acme Corp" /></div>
+        <div style="margin-bottom:1rem;"><label class="form-label">Website URL</label><input class="input-glass" type="url" placeholder="https://yourproduct.com" /></div>
+        <div style="margin-bottom:1rem;">
+          <label class="form-label">Which workflows do you need?</label>
+          <div class="checkbox-grid">
+            <label class="checkbox-item"><input type="checkbox" /> Email Outreach</label>
+            <label class="checkbox-item"><input type="checkbox" /> Account Research</label>
+            <label class="checkbox-item"><input type="checkbox" /> Lead Generation</label>
+            <label class="checkbox-item"><input type="checkbox" /> Multi-channel Touchpoints</label>
+            <label class="checkbox-item"><input type="checkbox" /> Campaign Control</label>
+            <label class="checkbox-item"><input type="checkbox" /> Sales Follow-up</label>
+          </div>
+        </div>
+        <div style="margin-bottom:1.5rem;">
+          <label class="form-label">Tell us about your outbound goals</label>
+          <textarea class="input-glass" rows="3" placeholder="Who do you want to reach, what do you sell, and what kind of replies or meetings are you trying to generate?" style="resize:vertical;"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary w-full btn-lg">Request Setup</button>
+      </form>
+    </div>
+    <p style="color:var(--gray-400);font-size:.875rem;margin-top:1.5rem;">Questions? Email us at <a href="mailto:jay.lin@jytech.us" style="color:#f87171;">jay.lin@jytech.us</a></p>
+  </div>
+</section>
+
+<!-- ========================= FOOTER ========================= -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <p style="font-size:1.25rem;font-weight:700;color:#fff;margin-bottom:.5rem;"><span style="color:#f87171;">Auto</span>Claw</p>
+        <p style="font-size:.875rem;line-height:1.7;">AutoClaw helps B2B teams build outbound pipeline with lead generation, enrichment, sequencing, and follow-up automation.</p>
+      </div>
+      <div>
+        <p class="footer-col-title">Platform</p>
+        <div class="footer-links">
+          <a href="#agents">Workflows</a>
+          <a href="use-case.html">Case Studies</a>
+          <a href="#pricing">Pricing</a>
+        </div>
+      </div>
+      <div>
+        <p class="footer-col-title">Resources</p>
+        <div class="footer-links">
+          <a href="#">Career Opportunities</a>
+          <a href="#">Documentation</a>
+          <a href="#">Status</a>
+        </div>
+      </div>
+      <div>
+        <p class="footer-col-title">Contact</p>
+        <div class="footer-links">
+          <a href="mailto:jay.lin@jytech.us">jay.lin@jytech.us</a>
+          <a href="#">jytech.us</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 AutoClaw. All rights reserved.</span>
+      <span class="footer-sep">|</span>
+      <a href="#">Terms of Service</a>
+      <span class="footer-sep">|</span>
+      <a href="#">Privacy Policy</a>
+      <span class="footer-sep">|</span>
+      <a href="#">Changelog</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ========================= DEMO NAV ========================= -->
+<nav class="demo-nav">
+  <span class="demo-nav-label">Demo Pages</span>
+  <a href="index.html" class="demo-nav-link current">Home</a>
+  <a href="use-case.html" class="demo-nav-link">Use Case</a>
+  <a href="dashboard-growth-ops.html" class="demo-nav-link">Growth Ops</a>
+  <a href="dashboard-chat.html" class="demo-nav-link">AI Chat</a>
+  <a href="dashboard-projects.html" class="demo-nav-link">Projects</a>
+  <a href="dashboard-crm.html" class="demo-nav-link">CRM</a>
+  <a href="dashboard-reports.html" class="demo-nav-link">Reports</a>
+</nav>
+
+<script>
+function runTrialSearch() {
+  const val = document.getElementById('trial-input').value.trim();
+  if (!val) return;
+  document.getElementById('trial-results').style.display = 'block';
+  document.getElementById('trial-results').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+document.getElementById('trial-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') runTrialSearch();
+});
+function submitSignup(e) {
+  e.preventDefault();
+  const card = e.target.closest('.signup-form-card');
+  card.innerHTML = '<div style="text-align:center;padding:2rem 0;"><div style="font-size:2.5rem;margin-bottom:1rem;color:#4ade80;">✓</div><h3 style="font-size:1.25rem;font-weight:700;color:#fff;margin-bottom:.5rem;">You\'re registered!</h3><p style="color:#d1d5db;">We\'ll reach out shortly to scope your lead generation and outbound setup.</p></div>';
+}
+</script>
+</body>
+</html>
